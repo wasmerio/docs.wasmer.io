@@ -27,8 +27,8 @@ It uses the Streamable HTTP transport, so add it to your client as a remote (HTT
 
 Each tool tells your client whether it only reads data or makes changes, so the client
 can ask you before it deploys, changes settings or deletes an app. Deploying writes to
-your Wasmer account and can incur usage charges. The full tool list and limits are in the
-[tool reference](https://github.com/wasmerio/wasmer-mcp/blob/main/docs/tools.md).
+your Wasmer account and can incur usage charges. The [full tool list](#all-tools) is at the
+end of this page.
 
 ## Sign in
 
@@ -179,12 +179,13 @@ See the [OpenCode MCP docs](https://opencode.ai/docs/mcp-servers).
 
 ## Hosted connectors
 
-Web and desktop apps connect to the server from the provider's side, and they use
-browser sign-in. Check that your workspace allows custom connectors.
+Web and desktop apps connect to the server from the provider's side. Most of them only
+offer browser sign-in, so they work once Wasmer's browser sign-in is available. Claude and
+Devin can also send an access token. Check that your workspace allows custom connectors.
 
 | Client | How to add Wasmer |
 | --- | --- |
-| Claude (web and desktop) | In **Customize → Connectors**, add a custom connector with `https://mcp.wasmer.io/mcp`. Use browser sign-in, or a bearer header for a personal connector. [Claude custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) |
+| Claude (web and desktop) | In **Customize → Connectors**, add a custom connector with `https://mcp.wasmer.io/mcp`. Use browser sign-in, or choose **No sign in** and add an `Authorization` request header with the value `Bearer <token>`. [Claude custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) |
 | ChatGPT | Turn on developer mode and add a custom MCP app with the Wasmer URL and OAuth. [ChatGPT MCP apps](https://help.openai.com/en/articles/12584461) |
 | Gemini Apps | In Developer Mode, create a custom MCP app with the Wasmer URL and follow its OAuth setup. [Gemini Apps Developer Mode](https://developers.google.com/connected-apps/mcp/dev-mode/usage) |
 | Grok | In **Connectors**, select **New Connector → Custom**, add the Wasmer URL and complete the sign-in. [Grok connectors](https://docs.x.ai/grok/connectors) |
@@ -200,9 +201,42 @@ Call the Wasmer whoami tool and tell me which account is connected.
 
 `whoami` returns your Wasmer username without changing anything. Check that it is the
 account you meant to connect, then try a first deployment, for example
-"Deploy https://github.com/my-org/my-site to Wasmer Edge".
+`Deploy https://github.com/my-org/my-site to Wasmer Edge`.
+
+## All tools
+
+| Tool | What it does |
+| --- | --- |
+| `whoami` | Return the connected Wasmer username. |
+| `get_app` | Inspect an app by ID or owner/name. |
+| `list_my_apps` | List your apps. |
+| `list_apps_in_namespace` | List a namespace's apps. |
+| `app_http_fetch` | Fetch a path from an app and keep the response, without following redirects. |
+| `app_http_fetch_headers` | Read the headers of a fetched response. |
+| `app_http_fetch_body` | Read the body, or a byte range, of a fetched response. |
+| `get_app_logs` | Read recent runtime logs, optionally filtered by text (100 lines by default, up to 1,000). |
+| `list_app_env_vars` | List environment variable names. Values are never returned. |
+| `set_app_env_var` | Create or replace an environment variable, optionally redeploying. |
+| `delete_app_env_var` | Delete an environment variable, optionally redeploying. |
+| `list_app_domains` | List an app's domains, their verification state and the DNS records they need. |
+| `add_app_domain` | Attach a custom domain and return the DNS records to create. |
+| `remove_app_domain` | Detach a domain from an app. |
+| `delete_app` | Permanently delete an app. You must confirm the exact owner/name. |
+| `get_package_info` | Inspect a package. |
+| `get_package_version_info` | Inspect a specific package version. |
+| `list_package_files` | List the files in a package. |
+| `get_package_file_content` | Read a file from a package. |
+| `list_app_templates` | List app templates. |
+| `get_app_template` | Inspect a template by slug. |
+| `app_builder_init` | Start a new app, optionally from a template. |
+| `app_builder_init_from_app` | Start from the source of an existing app. |
+| `app_builder_list_files` | List the files of an app being built. |
+| `app_builder_read_file` | Read a file of an app being built. |
+| `app_builder_write_file` | Write a file of an app being built. |
+| `app_builder_publish` | Upload the files and start a build and deployment on Wasmer Edge. |
+| `deploy_repo` | Build and deploy a public Git repository, optionally from a branch and subdirectory. |
+| `wait_for_deployment` | Follow a build's status and recent log lines until it finishes (up to 10 minutes). |
 
 ## Learn more
 
-- [Wasmer MCP on GitHub](https://github.com/wasmerio/wasmer-mcp): source code, tool reference and self-hosting guide
 - [Deploy on Wasmer Edge](/edge/get-started): deploy from your own machine instead
