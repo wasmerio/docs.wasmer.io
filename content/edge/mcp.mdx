@@ -34,18 +34,19 @@ end of this page.
 
 There are two ways to connect the server to your Wasmer account.
 
-- **Browser sign-in (OAuth).** Add the server URL to a client that supports OAuth. The
-  client opens a Wasmer sign-in page. Sign in, check that the request code matches the one
-  shown in the MCP tab, and select **Authorize**.
+- **Browser sign-in (OAuth).** Add the server URL to a client that supports OAuth. If
+  you're signed in to Wasmer, the browser opens the approval page directly. Otherwise,
+  sign in to continue to approval. Select **Authorize** to return to your client.
 - **Access token.** Create a token on the
   [access tokens page](https://dashboard.wasmer.io/me/access-tokens), and have your client
   send it as an `Authorization: Bearer <token>` header. The examples below read the token
   from a `WASMER_TOKEN` environment variable set in the environment that starts your client.
 
 <Callout type="info">
-Browser sign-in is being rolled out. If the Wasmer approval page shows an error, use an
-access token instead. Keep tokens in environment variables or your client's secret store,
-never in a file you commit.
+Browser approval creates a personal access token with full account permissions and no
+automatic expiry. You can revoke it from the
+[access tokens page](https://dashboard.wasmer.io/me/access-tokens). Keep tokens you configure
+manually in environment variables or your client's secret store.
 </Callout>
 
 ## Local clients
@@ -79,6 +80,15 @@ See the [Claude Code MCP docs](https://code.claude.com/docs/en/mcp).
 
 ### Codex
 
+For browser sign-in, add the server and complete the approval that opens in your browser:
+
+```bash
+codex mcp add wasmer --url https://mcp.wasmer.io/mcp
+```
+
+To start sign-in again, run `codex mcp login wasmer`. Start a new Codex session
+after approval to use the connection.
+
 With an access token:
 
 ```bash
@@ -87,8 +97,6 @@ codex mcp add wasmer \
   --bearer-token-env-var WASMER_TOKEN
 ```
 
-For browser sign-in, add the server without `--bearer-token-env-var`, then run
-`codex mcp login wasmer`. Start a new Codex session afterwards.
 See the [Codex MCP docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
 
 ### Cursor
@@ -179,9 +187,9 @@ See the [OpenCode MCP docs](https://opencode.ai/docs/mcp-servers).
 
 ## Hosted connectors
 
-Web and desktop apps connect to the server from the provider's side. Most of them only
-offer browser sign-in, so they work once Wasmer's browser sign-in is available. Claude and
-Devin can also send an access token. Check that your workspace allows custom connectors.
+Web and desktop apps connect to the server from the provider's side. Sign-in options
+depend on your client. Claude and Devin can also send an access token. Check that your
+workspace allows custom connectors.
 
 | Client | How to add Wasmer |
 | --- | --- |
