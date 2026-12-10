@@ -10,6 +10,7 @@ const KEY_PAGES = [
   ['/', 'What Wasmer is and how the docs are organised'],
   ['/edge', 'Wasmer Edge: hosting for websites and apps'],
   ['/edge/get-started', 'Deploy your first app on Wasmer Edge'],
+  ['/edge/mcp', 'Connect Claude, ChatGPT, Codex, Cursor and other AI agents to Wasmer Edge with the hosted MCP server at https://mcp.wasmer.io/mcp'],
   ['/edge/learn/supported-frameworks-and-languages', 'Frameworks and languages Wasmer Edge supports'],
   ['/edge/wordpress-hosting/overview', 'Host WordPress on Wasmer Edge'],
   ['/edge/configuration', 'App configuration reference'],

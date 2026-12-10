@@ -81,3 +81,9 @@ test('the hand-written parts of llms.txt do not mention a CLI', () => {
   const text = renderLlmsTxt(pages)
   assert.doesNotMatch(text.split('## All pages')[0], /\bCLI\b|command[- ]line/i)
 })
+
+test('llms.txt lists the MCP page as a key page', () => {
+  const text = renderLlmsTxt([...pages, page('/edge/mcp', 'edge/mcp.md', 'Use Wasmer with AI agents (MCP)')])
+  const keySection = text.split('## Key pages\n\n')[1].split('\n## ')[0]
+  assert.match(keySection, /- \[Use Wasmer with AI agents \(MCP\)\]\(https:\/\/docs\.wasmer\.io\/ai-docs\/edge\/mcp\.md\): .*https:\/\/mcp\.wasmer\.io\/mcp/)
+})

@@ -1,0 +1,251 @@
+import { Callout } from '@components/nextra-theme';
+
+# Use Wasmer with AI agents (MCP)
+
+Wasmer runs a hosted [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server.
+Connect it to an AI client such as Claude, ChatGPT, Codex or Cursor, and your agent can
+deploy and manage your Wasmer Edge apps for you.
+
+The server URL is:
+
+```text
+https://mcp.wasmer.io/mcp
+```
+
+It uses the Streamable HTTP transport, so add it to your client as a remote (HTTP) MCP server.
+
+## What your agent can do
+
+| Task | Example tools |
+| --- | --- |
+| Look up apps, packages and templates | `get_app`, `list_my_apps`, `get_package_info`, `list_app_templates` |
+| Deploy a public Git repository and follow its build | `deploy_repo`, `wait_for_deployment` |
+| Write files and publish a new app | `app_builder_init`, `app_builder_write_file`, `app_builder_publish` |
+| Investigate a running app | `get_app_logs`, `app_http_fetch` |
+| Manage domains and environment variables | `list_app_domains`, `add_app_domain`, `set_app_env_var` |
+| Check which account is connected | `whoami` |
+
+Each tool tells your client whether it only reads data or makes changes, so the client
+can ask you before it deploys, changes settings or deletes an app. Deploying writes to
+your Wasmer account and can incur usage charges. The [full tool list](#all-tools) is at the
+end of this page.
+
+## Sign in
+
+There are two ways to connect the server to your Wasmer account.
+
+- **Browser sign-in (OAuth).** Add the server URL to a client that supports OAuth. If
+  you're signed in to Wasmer, the browser opens the approval page directly. Otherwise,
+  sign in to continue to approval. Select **Authorize** to return to your client.
+- **Access token.** Create a token on the
+  [access tokens page](https://dashboard.wasmer.io/me/access-tokens), and have your client
+  send it as an `Authorization: Bearer <token>` header. The examples below read the token
+  from a `WASMER_TOKEN` environment variable set in the environment that starts your client.
+
+<Callout type="info">
+Browser approval creates a personal access token with full account permissions and no
+automatic expiry. You can revoke it from the
+[access tokens page](https://dashboard.wasmer.io/me/access-tokens). Keep tokens you configure
+manually in environment variables or your client's secret store.
+</Callout>
+
+## Local clients
+
+### Claude Code
+
+For browser sign-in, add the server, then run `/mcp` in Claude Code and choose to authenticate:
+
+```bash
+claude mcp add --transport http wasmer https://mcp.wasmer.io/mcp
+```
+
+To use an access token, add the server to `.mcp.json` (or your user configuration) with an
+`Authorization` header. Claude Code expands `${WASMER_TOKEN}` from the environment:
+
+```json
+{
+  "mcpServers": {
+    "wasmer": {
+      "type": "http",
+      "url": "https://mcp.wasmer.io/mcp",
+      "headers": {
+        "Authorization": "Bearer ${WASMER_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+See the [Claude Code MCP docs](https://code.claude.com/docs/en/mcp).
+
+### Codex
+
+For browser sign-in, add the server and complete the approval that opens in your browser:
+
+```bash
+codex mcp add wasmer --url https://mcp.wasmer.io/mcp
+```
+
+To start sign-in again, run `codex mcp login wasmer`. Start a new Codex session
+after approval to use the connection.
+
+With an access token:
+
+```bash
+codex mcp add wasmer \
+  --url https://mcp.wasmer.io/mcp \
+  --bearer-token-env-var WASMER_TOKEN
+```
+
+See the [Codex MCP docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
+
+### Cursor
+
+Add the server to `.cursor/mcp.json` and start Cursor with `WASMER_TOKEN` set:
+
+```json
+{
+  "mcpServers": {
+    "wasmer": {
+      "url": "https://mcp.wasmer.io/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:WASMER_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+For browser sign-in, leave out `headers` and use the server's sign-in action in Cursor's
+MCP settings. See the [Cursor MCP docs](https://cursor.com/docs/mcp).
+
+### VS Code with GitHub Copilot
+
+Run **MCP: Add Server**, choose **HTTP**, and enter `https://mcp.wasmer.io/mcp`. VS Code
+offers browser sign-in when you start the server.
+
+To use an access token, add an input variable to `mcp.json` so VS Code asks for the token
+once and stores it securely, instead of keeping it in the file:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "wasmer-token",
+      "description": "Wasmer access token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "wasmer": {
+      "type": "http",
+      "url": "https://mcp.wasmer.io/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:wasmer-token}"
+      }
+    }
+  }
+}
+```
+
+See the [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+
+### Gemini CLI
+
+```bash
+gemini mcp add --transport http wasmer https://mcp.wasmer.io/mcp
+```
+
+Run `/mcp auth wasmer` in Gemini CLI for browser sign-in. To use an access token instead,
+add an `Authorization` header to the server's `headers` in `settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "wasmer": {
+      "httpUrl": "https://mcp.wasmer.io/mcp",
+      "headers": {
+        "Authorization": "Bearer $WASMER_TOKEN"
+      }
+    }
+  }
+}
+```
+
+See the [Gemini CLI MCP docs](https://geminicli.com/docs/tools/mcp-server/).
+
+### OpenCode
+
+```bash
+opencode mcp add wasmer --url https://mcp.wasmer.io/mcp
+opencode mcp auth wasmer
+```
+
+OpenCode can also send a bearer header from an environment variable on a remote server.
+See the [OpenCode MCP docs](https://opencode.ai/docs/mcp-servers).
+
+## Hosted connectors
+
+Web and desktop apps connect to the server from the provider's side. Sign-in options
+depend on your client. Claude and Devin can also send an access token. Check that your
+workspace allows custom connectors.
+
+| Client | How to add Wasmer |
+| --- | --- |
+| Claude (web and desktop) | In **Customize → Connectors**, add a custom connector with `https://mcp.wasmer.io/mcp`. Use browser sign-in, or choose **No sign in** and add an `Authorization` request header with the value `Bearer <token>`. [Claude custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) |
+| ChatGPT | Turn on developer mode and add a custom MCP app with the Wasmer URL and OAuth. [ChatGPT MCP apps](https://help.openai.com/en/articles/12584461) |
+| Gemini Apps | In Developer Mode, create a custom MCP app with the Wasmer URL and follow its OAuth setup. [Gemini Apps Developer Mode](https://developers.google.com/connected-apps/mcp/dev-mode/usage) |
+| Grok | In **Connectors**, select **New Connector → Custom**, add the Wasmer URL and complete the sign-in. [Grok connectors](https://docs.x.ai/grok/connectors) |
+| Devin | In **Customize → MCPs**, add a personal custom server with **HTTP**. Choose **OAuth**, or **Auth Header** with `Bearer <token>`, then test its tools. [Devin MCP docs](https://docs.devin.ai/work-with-devin/mcp) |
+
+## Verify the connection
+
+Open your client's tool list and check that the Wasmer tools appear. Then ask your agent:
+
+```text
+Call the Wasmer whoami tool and tell me which account is connected.
+```
+
+`whoami` returns your Wasmer username without changing anything. Check that it is the
+account you meant to connect, then try a first deployment, for example
+`Deploy https://github.com/my-org/my-site to Wasmer Edge`.
+
+## All tools
+
+| Tool | What it does |
+| --- | --- |
+| `whoami` | Return the connected Wasmer username. |
+| `get_app` | Inspect an app by ID or owner/name. |
+| `list_my_apps` | List your apps. |
+| `list_apps_in_namespace` | List a namespace's apps. |
+| `app_http_fetch` | Fetch a path from an app and keep the response, without following redirects. |
+| `app_http_fetch_headers` | Read the headers of a fetched response. |
+| `app_http_fetch_body` | Read the body, or a byte range, of a fetched response. |
+| `get_app_logs` | Read recent runtime logs, optionally filtered by text (100 lines by default, up to 1,000). |
+| `list_app_env_vars` | List environment variable names. Values are never returned. |
+| `set_app_env_var` | Create or replace an environment variable, optionally redeploying. |
+| `delete_app_env_var` | Delete an environment variable, optionally redeploying. |
+| `list_app_domains` | List an app's domains, their verification state and the DNS records they need. |
+| `add_app_domain` | Attach a custom domain and return the DNS records to create. |
+| `remove_app_domain` | Detach a domain from an app. |
+| `delete_app` | Permanently delete an app. You must confirm the exact owner/name. |
+| `get_package_info` | Inspect a package. |
+| `get_package_version_info` | Inspect a specific package version. |
+| `list_package_files` | List the files in a package. |
+| `get_package_file_content` | Read a file from a package. |
+| `list_app_templates` | List app templates. |
+| `get_app_template` | Inspect a template by slug. |
+| `app_builder_init` | Start a new app, optionally from a template. |
+| `app_builder_init_from_app` | Start from the source of an existing app. |
+| `app_builder_list_files` | List the files of an app being built. |
+| `app_builder_read_file` | Read a file of an app being built. |
+| `app_builder_write_file` | Write a file of an app being built. |
+| `app_builder_publish` | Upload the files and start a build and deployment on Wasmer Edge. |
+| `deploy_repo` | Build and deploy a public Git repository, optionally from a branch and subdirectory. |
+| `wait_for_deployment` | Follow a build's status and recent log lines until it finishes (up to 10 minutes). |
+
+## Learn more
+
+- [mcp.wasmer.io](https://mcp.wasmer.io): the hosted Wasmer MCP server
+- [Deploy on Wasmer Edge](/edge/get-started): deploy from your own machine instead
